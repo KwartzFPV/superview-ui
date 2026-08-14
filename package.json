@@ -1,0 +1,67 @@
+{
+  "name": "superview-ui",
+  "version": "1.0.0",
+  "description": "GUI for superview-rs — stretch 4:3 video to 16:9",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win --x64",
+    "build-portable": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.4.4",
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3",
+    "electron-winstaller": "^5.4.4"
+  },
+  "build": {
+    "appId": "com.superview.ui",
+    "productName": "SuperView RS",
+    "copyright": "MIT",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "sign": null,
+      "signingHashAlgorithms": null
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "shortcutName": "SuperView RS"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**",
+      "assets/**",
+      "node_modules/**",
+      "!node_modules/electron-builder/**",
+      "!**/node_modules/.cache/**"
+    ],
+    "extraResources": [
+      {
+        "from": "bundled-bin",
+        "to": "bundled-bin"
+      }
+    ],
+    "asar": true
+  }
+}

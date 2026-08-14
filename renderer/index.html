@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SuperView RS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- Titlebar -->
+  <div id="titlebar">
+    <div class="title-left">
+      <div class="logo-mark">SV</div>
+      <span class="title-text"><b>SuperView</b> RS</span>
+    </div>
+    <div id="win-controls">
+      <button id="btn-min">&#8212;</button>
+      <button id="btn-max">&#9633;</button>
+      <button id="btn-close">&#10005;</button>
+    </div>
+  </div>
+
+  <div id="main-layout">
+
+    <!-- Sidebar -->
+    <aside id="sidebar">
+      <div class="section-label">Output</div>
+      <div class="opt-row" style="flex-direction:column; align-items:flex-start; gap:6px;">
+        <div style="display:flex; justify-content:space-between; width:100%;">
+          <div>
+            <div class="opt-label">Output Folder</div>
+            <div class="opt-sub">Original folder by default</div>
+          </div>
+          <button id="btn-out-dir" style="padding:4px 8px; border-radius:6px; background:var(--bg-3); border:none; color:var(--text-1); cursor:pointer; font-size:11px; transition:background .15s;">Select</button>
+        </div>
+        <div id="lbl-out-dir" style="font-size:10px; color:var(--text-2); word-break:break-all; max-height:28px; overflow:hidden; text-overflow:ellipsis;">Same as source</div>
+      </div>
+
+      <div class="section-label">Quality
+        <span class="help-icon" data-tip="crf">?</span>
+      </div>
+      <div class="slider-block">
+        <div class="slider-label">
+          CRF <span class="slider-val" id="crf-val">23</span>
+        </div>
+        <input type="range" id="opt-crf" min="0" max="51" value="23" />
+      </div>
+
+      <div class="section-label">Encoder
+        <span class="help-icon" data-tip="encoder">?</span>
+      </div>
+      <select class="opt-select" id="opt-enc">
+        <optgroup label="CPU (Software)">
+          <option value="">Auto (default)</option>
+          <option value="libx264">H.264 — libx264</option>
+          <option value="libx265">H.265 — libx265</option>
+          <option value="libvpx-vp9">VP9</option>
+          <option value="libaom-av1">AV1</option>
+        </optgroup>
+        <optgroup label="GPU — NVIDIA (NVENC)">
+          <option value="h264_nvenc">H.264 — NVENC</option>
+          <option value="hevc_nvenc">H.265 — NVENC ⚡</option>
+        </optgroup>
+        <optgroup label="GPU — AMD (AMF)">
+          <option value="h264_amf">H.264 — AMF</option>
+          <option value="hevc_amf">H.265 — AMF ⚡</option>
+        </optgroup>
+        <optgroup label="GPU — Intel (QSV)">
+          <option value="h264_qsv">H.264 — QSV</option>
+          <option value="hevc_qsv">H.265 — QSV ⚡</option>
+        </optgroup>
+        <optgroup label="GPU — Linux (VAAPI)">
+          <option value="hevc_vaapi">H.265 — VAAPI ⚡</option>
+        </optgroup>
+      </select>
+
+      <hr class="divider" />
+      <div class="section-label">Performance</div>
+
+      <div class="opt-row">
+        <div>
+          <div class="opt-label">Hardware Decode
+            <span class="help-icon" data-tip="hwdecode">?</span>
+          </div>
+          <div class="opt-sub">GPU decoding — faster ⚡</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="opt-hwdecode" /><div class="toggle-track"></div></label>
+      </div>
+
+      <hr class="divider" />
+      <div class="section-label">Filters</div>
+
+      <div class="opt-row">
+        <div>
+          <div class="opt-label">Auto-crop</div>
+          <div class="opt-sub">Remove black bars</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="opt-crop" /><div class="toggle-track"></div></label>
+      </div>
+      <div class="opt-row">
+        <div>
+          <div class="opt-label">Squeeze Mode</div>
+          <div class="opt-sub">Invert 16:9 → 4:3</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="opt-squeeze" /><div class="toggle-track"></div></label>
+      </div>
+      <div class="opt-row">
+        <div>
+          <div class="opt-label">High Quality</div>
+          <div class="opt-sub">2x supersampling (slow)</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="opt-hq" /><div class="toggle-track"></div></label>
+      </div>
+
+      <div style="flex:1"></div>
+      <div style="text-align:center; font-size:10px; color:var(--text-2); padding:8px 0; line-height:1.9">
+        <a href="#" onclick="window.api.openExternal('https://github.com/i-rly-dc/superview-rs')" style="color:inherit; text-decoration:none; cursor:pointer;">superview-rs v3.1.8</a><br/>4:3 → 16:9 · Quadratic Stretch
+      </div>
+    </aside>
+
+    <!-- Content -->
+    <div id="content">
+
+      <!-- SETUP -->
+      <div id="setup-screen" class="screen active">
+        <div class="setup-card">
+          <div class="setup-head">
+            <div class="setup-icon">🎬</div>
+            <h1>SuperView RS</h1>
+            <p>Automatic download of required tools.<br/>No manual installation needed.</p>
+          </div>
+
+          <div class="steps">
+            <div class="step" id="step-binary">
+              <div class="step-ico">⬇️</div>
+              <div class="step-info">
+                <h4>superview-rs.exe</h4>
+                <p>Download from GitHub (~2.6 MB)</p>
+              </div>
+            </div>
+            <div class="step" id="step-ffmpeg">
+              <div class="step-ico">🎞️</div>
+              <div class="step-info">
+                <h4>FFmpeg</h4>
+                <p>Already included in the app</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="dl-progress-wrap">
+            <div class="dl-bar"><div class="dl-fill" id="dl-fill"></div></div>
+            <div id="dl-status">Preparing...</div>
+          </div>
+
+          <div id="setup-log"></div>
+
+          <button id="btn-install">
+            <span class="icon">⬇</span> Download & Start
+          </button>
+        </div>
+      </div>
+
+      <!-- MAIN -->
+      <div id="main-screen" class="screen">
+
+        <div id="drop-zone">
+          <span class="dz-icon">🎬</span>
+          <div class="dz-title">Drop your videos here</div>
+          <div class="dz-sub">Drag & drop MP4, MOV, MKV, AVI — or <a id="browse-link">browse</a></div>
+        </div>
+
+        <div id="file-list"></div>
+
+        <div id="progress-panel">
+          <div class="pp-header">
+            <span class="pp-label" id="pp-label">Processing...</span>
+            <div style="display:flex; gap:12px; align-items:center;">
+              <span id="conv-eta" style="color:var(--text-1); font-size:12px; font-weight:500; font-family:'JetBrains Mono', monospace;"></span>
+              <span class="pp-pct" id="pp-pct">0%</span>
+              <button id="btn-cancel-cur" style="padding:4px 10px; border-radius:7px; background:hsla(0,72%,58%,.15); border:1px solid hsla(0,72%,58%,.3); color:var(--danger); font-size:11px; font-weight:600; cursor:pointer; font-family:'Inter',sans-serif; transition:background .15s; display:none;" title="Cancel current file">⏹ Cancel</button>
+            </div>
+          </div>
+          <div id="conv-bar"><div id="conv-fill"></div></div>
+          <div id="conv-log"></div>
+        </div>
+
+        <div id="actions">
+          <button class="btn btn-accent" id="btn-convert" disabled>▶ Convert</button>
+          <button class="btn btn-ghost"  id="btn-clear">🗑 Clear</button>
+          <button class="btn btn-ghost"  id="btn-cancel-all" style="display:none; color:var(--danger); border-color:hsla(0,72%,58%,.4);">⏹ Cancel All</button>
+        </div>
+
+        <div id="preview">
+          <div class="pv-header">
+            <span class="pv-title">🎬 Preview</span>
+            <div class="pv-tabs">
+              <button class="pv-tab on"  id="tab-sbs"    onclick="setPvMode('sbs')">Side by side</button>
+              <button class="pv-tab"     id="tab-single" onclick="setPvMode('single')">Result</button>
+            </div>
+          </div>
+          <div class="pv-grid" id="pv-grid">
+            <div class="pv-wrap" id="pv-orig">
+              <video id="vid-in" controls muted></video>
+              <div class="pv-lbl">Original</div>
+            </div>
+            <div class="pv-wrap" id="pv-out">
+              <video id="vid-out" controls muted></video>
+              <div class="pv-lbl">SuperView</div>
+            </div>
+          </div>
+          <button class="open-folder-btn" id="btn-open-folder">
+            <span style="font-size:20px">📂</span>
+            <div>
+              <div class="ofb-label">Open in File Explorer</div>
+              <div class="ofb-path" id="out-path">—</div>
+            </div>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<!-- Fixed tooltip panel -->
+<div id="tooltip-panel">
+  <h4 id="tip-title"></h4>
+  <div id="tip-body"></div>
+</div>
+
+<script src="renderer.js"></script>
+</body>
+</html>
